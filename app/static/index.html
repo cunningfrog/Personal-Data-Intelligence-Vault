@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personal Data Intelligence Vault</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Auth screen -->
+  <main id="auth-view" class="auth-wrap">
+    <section class="card auth-card">
+      <div class="brand"><span class="logo">&#128274;</span> Personal Data Intelligence Vault</div>
+      <p class="muted">Upload your files, then search and chat with them. Answers are grounded in your own documents and cite their sources.</p>
+      <div class="tabs">
+        <button class="tab active" data-mode="login">Sign in</button>
+        <button class="tab" data-mode="register">Create account</button>
+      </div>
+      <form id="auth-form">
+        <label>Email <input id="email" type="email" autocomplete="username" required /></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" required /></label>
+        <button id="auth-submit" class="primary" type="submit">Sign in</button>
+        <p id="auth-error" class="error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- App screen -->
+  <div id="app-view" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand small"><span class="logo">&#128274;</span> Vault</div>
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <strong>Upload documents</strong>
+        <span class="muted">PDF, DOCX, TXT, MD, CSV &middot; drag &amp; drop or click</span>
+        <input id="file-input" type="file" multiple accept=".pdf,.docx,.txt,.md,.markdown,.csv" hidden />
+      </div>
+      <p id="upload-status" class="muted small-text"></p>
+      <h3>Your documents <span id="doc-count" class="pill">0</span></h3>
+      <ul id="doc-list" class="doc-list"></ul>
+      <div class="sidebar-footer">
+        <span id="whoami" class="muted small-text"></span>
+        <button id="logout" class="link">Sign out</button>
+      </div>
+    </aside>
+
+    <section class="main">
+      <header class="topbar">
+        <div class="tabs">
+          <button class="tab active" data-view="chat">Chat</button>
+          <button class="tab" data-view="search">Search</button>
+        </div>
+        <div class="right">
+          <span id="provider" class="pill" title="Answer engine"></span>
+          <button id="new-chat" class="ghost">New chat</button>
+        </div>
+      </header>
+
+      <div id="chat-view" class="panel">
+        <div id="messages" class="messages">
+          <div class="empty">
+            <h2>Ask anything about your files</h2>
+            <p class="muted">Try "What are the key dates in my lease?" or "Summarise my internship report".</p>
+          </div>
+        </div>
+        <form id="chat-form" class="composer">
+          <textarea id="question" rows="2" placeholder="Ask a question about your documents..." required></textarea>
+          <button class="primary" type="submit">Send</button>
+        </form>
+      </div>
+
+      <div id="search-view" class="panel hidden">
+        <form id="search-form" class="search-bar">
+          <input id="search-query" placeholder="Semantic search across your documents..." required />
+          <button class="primary" type="submit">Search</button>
+        </form>
+        <div id="search-results" class="results"></div>
+      </div>
+    </section>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

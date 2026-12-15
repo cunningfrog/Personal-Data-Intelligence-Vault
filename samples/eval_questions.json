@@ -1,0 +1,19 @@
+[
+  {"question": "How much is the monthly rent?", "source": "rental_agreement.md", "answer_contains": "18,000"},
+  {"question": "When is the security deposit refunded?", "source": "rental_agreement.md", "answer_contains": "30 days"},
+  {"question": "Are pets allowed in the flat?", "source": "rental_agreement.md", "answer_contains": "Pets"},
+  {"question": "How much notice is needed to end the lease?", "source": "rental_agreement.md", "answer_contains": "two months"},
+  {"question": "Who pays for electricity and internet?", "source": "rental_agreement.md", "answer_contains": "tenant"},
+  {"question": "What validation accuracy did the image classifier reach?", "source": "internship_report.txt", "answer_contains": "91"},
+  {"question": "Who was the internship mentor?", "source": "internship_report.txt", "answer_contains": "Rao"},
+  {"question": "How was the model deployed?", "source": "internship_report.txt", "answer_contains": "FastAPI"},
+  {"question": "How many labelled images were in the training set?", "source": "internship_report.txt", "answer_contains": "38,000"},
+  {"question": "What is the sum insured on my health policy?", "source": "health_insurance_policy.md", "answer_contains": "5 lakh"},
+  {"question": "When is the insurance premium renewal due?", "source": "health_insurance_policy.md", "answer_contains": "15 August"},
+  {"question": "What is the waiting period for pre-existing diseases?", "source": "health_insurance_policy.md", "answer_contains": "3 years"},
+  {"question": "Is maternity covered by the insurance?", "source": "health_insurance_policy.md", "answer_contains": "Maternity"},
+  {"question": "What time does my flight to Goa depart?", "source": "trip_itinerary.txt", "answer_contains": "07:15"},
+  {"question": "Which hotel am I staying at in Goa?", "source": "trip_itinerary.txt", "answer_contains": "Palm Grove"},
+  {"question": "When is the reporting time for scuba diving?", "source": "trip_itinerary.txt", "answer_contains": "08:00"},
+  {"question": "What is the total budget for the trip?", "source": "trip_itinerary.txt", "answer_contains": "42,000"}
+]

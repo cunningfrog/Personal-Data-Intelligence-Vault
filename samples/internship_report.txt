@@ -1,0 +1,11 @@
+Internship Completion Report (sample, fictional)
+
+Intern: Rohan Verma. Organisation: Nimbus Analytics. Duration: July 2025 to December 2025. Mentor: Dr. Kavya Rao.
+
+Project summary. The intern built an image classification model to sort product photos into twelve categories. The training set had 38,000 labelled images. A ResNet-50 backbone was fine-tuned with TensorFlow and Keras.
+
+Results. Data augmentation (random crops, flips and colour jitter) raised validation accuracy from 84 percent to 91 percent. The final model has a top-3 accuracy of 98 percent. Inference takes about 40 milliseconds per image on a CPU.
+
+Deployment. The model was exported to TensorFlow SavedModel format and served behind a FastAPI endpoint inside a Docker container. A GitHub Actions workflow runs unit tests and rebuilds the image on every push.
+
+Feedback. The mentor reviewed progress every Friday. Areas to improve: writing documentation earlier and adding monitoring for data drift.

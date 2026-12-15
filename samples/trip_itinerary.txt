@@ -1,0 +1,9 @@
+Trip Itinerary: Goa, March 2027 (sample, fictional)
+
+Flight out: 6E-0000 from Chennai to Goa on 12 March 2027, departs 07:15, arrives 08:55. Seat 14C.
+Hotel: Palm Grove Resort, Calangute. Check-in 13:00 on 12 March, check-out 11:00 on 16 March. Booking includes breakfast.
+Day 2: Old Goa churches in the morning, spice plantation tour in the afternoon (pick-up at 14:00).
+Day 3: Scuba diving at Grande Island, reporting time 08:00 at Baga jetty. Carry a swimsuit and sunscreen.
+Day 4: Free day. Dinner reservation at 20:00 at a beach shack in Anjuna.
+Flight back: 6E-0001 from Goa to Chennai on 16 March 2027, departs 14:40, arrives 16:20.
+Total budget planned: 42,000 rupees including flights.

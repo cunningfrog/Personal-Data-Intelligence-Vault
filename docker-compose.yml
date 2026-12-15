@@ -1,0 +1,55 @@
+# Full stack: FastAPI app + PostgreSQL (app data) + Qdrant (vectors).
+#   cp .env.example .env   # then edit SECRET_KEY
+#   docker compose up --build            -> http://localhost:8000
+#   docker compose --profile ollama up   -> also runs a local LLM (see README)
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://vault:vault@postgres:5432/vault
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vault
+      POSTGRES_PASSWORD: vault
+      POSTGRES_DB: vault
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vault -d vault"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:latest  # pin a version for production
+    volumes:
+      - qdrant:/qdrant/storage
+    ports:
+      - "6333:6333"
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+volumes:
+  pgdata:
+  qdrant:
+  ollama:

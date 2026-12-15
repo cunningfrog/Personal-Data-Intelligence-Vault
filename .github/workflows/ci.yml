@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vault
+          POSTGRES_PASSWORD: vault
+          POSTGRES_DB: vault_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vault -d vault_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Tests (PostgreSQL)
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://vault:vault@localhost:5432/vault_test
+        run: pytest -q
+      - name: Tests (SQLite)
+        run: pytest -q
+      - name: Retrieval evaluation (fastembed bge-small)
+        continue-on-error: true
+        run: python -m scripts.evaluate_retrieval
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --build-arg PRELOAD_EMBEDDINGS=true -t personal-data-vault .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name vault -p 8000:8000 \
+            -e SECRET_KEY=ci-secret-key-0123456789abcdef \
+            -e DATABASE_URL=sqlite:///./data/vault.db personal-data-vault
+          for i in $(seq 1 30); do curl -fs localhost:8000/api/health && exit 0; sleep 2; done
+          docker logs vault; exit 1
