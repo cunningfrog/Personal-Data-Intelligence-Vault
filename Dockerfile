@@ -1,10 +1,15 @@
 FROM python:3.12-slim
 
+# Defaults run a self-contained demo (SQLite + embedded Qdrant on the container disk).
+# docker-compose.yml and render.yaml override DATABASE_URL / QDRANT_URL with PostgreSQL and a Qdrant server.
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     FASTEMBED_CACHE_PATH=/models \
-    PORT=8000
+    PORT=8000 \
+    DATABASE_URL=sqlite:////app/data/vault.db \
+    QDRANT_PATH=/app/data/qdrant
 
 WORKDIR /app
 COPY requirements.txt .

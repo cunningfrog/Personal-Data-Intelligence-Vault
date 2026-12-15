@@ -163,3 +163,23 @@ def test_openai_compatible_and_ollama_request_shapes(monkeypatch):
 
     assert OllamaLLM("http://localhost:11434", "llama3.2", 10).generate("rent?", passages, []).startswith("Rent")
     assert calls[-1][0] == "http://localhost:11434/api/chat" and calls[-1][1]["stream"] is False
+
+
+def test_space_without_secret_gets_random_key_and_prod_requires_one(monkeypatch):
+    from app.config import DEV_SECRET, Settings
+
+    monkeypatch.setenv("SPACE_ID", "someone/personal-data-vault")
+    s = Settings(secret_key=DEV_SECRET)
+    s.warn_if_insecure()
+    assert s.secret_key != DEV_SECRET and len(s.secret_key) > 40
+
+    monkeypatch.delenv("SPACE_ID")
+    with pytest.raises(RuntimeError):
+        Settings(secret_key=DEV_SECRET, environment="prod").warn_if_insecure()
+
+
+def test_database_url_normalised():
+    from app.config import Settings
+
+    assert Settings(database_url="postgres://u:p@h/db").database_url == "postgresql+psycopg://u:p@h/db"
+    assert Settings(database_url="sqlite:///x.db").database_url == "sqlite:///x.db"

@@ -1,0 +1,43 @@
+name: Deploy to Hugging Face
+
+# Runs after CI passes on main, or by hand from the Actions tab.
+# Needs one repository secret: HF_TOKEN (a Hugging Face "Write" access token).
+# Optional secrets: LLM_API_KEY (e.g. Groq), DATABASE_URL, QDRANT_URL, QDRANT_API_KEY, SECRET_KEY.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check for HF_TOKEN
+        id: check
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "HF_TOKEN secret not set; skipping deploy. See README > Deployment."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy Space
+        if: steps.check.outputs.skip != 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+        run: |
+          pip install "huggingface_hub>=0.25"
+          python -m scripts.deploy_hf_space | tee -a "$GITHUB_STEP_SUMMARY"

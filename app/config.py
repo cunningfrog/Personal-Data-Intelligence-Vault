@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import os
+import secrets
 from functools import lru_cache
 from typing import Literal
 
@@ -84,10 +86,18 @@ class Settings(BaseSettings):
         return "openai" if self.llm_api_key else "extractive"
 
     def warn_if_insecure(self) -> None:
-        if self.secret_key == DEV_SECRET:
-            if self.environment == "prod":
-                raise RuntimeError("SECRET_KEY must be set in production")
-            log.warning("Using the development SECRET_KEY. Set SECRET_KEY before deploying.")
+        if self.secret_key != DEV_SECRET:
+            return
+        if os.getenv("SPACE_ID"):
+            # Running on a Hugging Face Space without a SECRET_KEY secret: never fall back to the
+            # public dev key. A random per-boot key is safe there because a free Space starts from
+            # a fresh disk on every restart anyway (sign-ins and demo data reset together).
+            self.secret_key = secrets.token_urlsafe(48)
+            log.warning("SECRET_KEY not set on this Space; using a random key for this run.")
+            return
+        if self.environment == "prod":
+            raise RuntimeError("SECRET_KEY must be set in production")
+        log.warning("Using the development SECRET_KEY. Set SECRET_KEY before deploying.")
 
 
 @lru_cache

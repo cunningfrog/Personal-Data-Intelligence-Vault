@@ -24,7 +24,8 @@ Upload PDFs, Word files, Markdown or text; ask questions in plain English; get a
   - LLM: any OpenAI-compatible API (OpenAI, **Groq free tier**, OpenRouter) · **Ollama** (local) ·
     **extractive** mode that needs no LLM at all. If the LLM fails, the app falls back to extractive answers.
 - **Production basics**: Docker Compose stack, health checks, GitHub Actions CI (PostgreSQL + SQLite +
-  Docker smoke test), Render and Hugging Face Spaces configs, a retrieval-evaluation script.
+  Docker smoke test), one-click Hugging Face Spaces deploy from GitHub Actions, a Render blueprint and a
+  retrieval-evaluation script.
 
 ## Architecture
 
@@ -121,7 +122,7 @@ TEST_DATABASE_URL=postgresql+psycopg://vault:vault@localhost:5432/vault_test pyt
 python -m scripts.evaluate_retrieval                         # Hit@3, MRR@3 on samples/eval_questions.json
 ```
 
-31 tests cover chunking, parsing, encryption, tokens, rate limiting, upload validation, search ranking,
+33 tests cover chunking, parsing, encryption, tokens, rate limiting, upload validation, search ranking,
 chat with citations and history, LLM failure fallback, and **cross-user isolation** (a second user can
 never list, fetch, delete, search or chat over the first user's documents or conversations).
 
@@ -136,14 +137,40 @@ CI reruns the semantic evaluation on every push (the "Retrieval evaluation" step
 
 ## Deployment
 
-- **Render** (free): New > Blueprint > this repo. `render.yaml` creates the web service and a free
-  PostgreSQL. Add `QDRANT_URL` and `QDRANT_API_KEY` from a free [Qdrant Cloud](https://cloud.qdrant.io)
-  cluster, and optionally `LLM_API_KEY` (Groq).
-- **Hugging Face Spaces** (free, Docker): see [`deploy/huggingface/README.md`](deploy/huggingface/README.md).
-- **Any Docker host** (Railway, Fly.io, a VM): build the `Dockerfile`; it listens on `$PORT`.
+### Hugging Face Spaces (free, one account, recommended)
 
-Required in production: `SECRET_KEY` (the app refuses to start in `ENVIRONMENT=prod` without it).
-Keep `SECRET_KEY` (or `ENCRYPTION_KEY`) stable: it decrypts the stored text.
+The app runs as a single Docker container on a free CPU Space: SQLite + embedded Qdrant on the
+container disk, and the `bge-small` embedding model baked into the image. A GitHub Action
+(`.github/workflows/deploy-hf.yml`) creates the Space and redeploys it after every green CI run on `main`.
+
+1. Sign up at huggingface.co.
+2. Hugging Face: profile picture > **Settings** > **Access Tokens** > **Create new token** >
+   type **Write** > name it `github-deploy` > **Create token** > copy it.
+3. GitHub: this repo > **Settings** > **Secrets and variables** > **Actions** > **New repository secret** >
+   name `HF_TOKEN`, paste the token > **Add secret**.
+4. Optional, for full LLM answers: create a free key at console.groq.com > **API Keys**, and add it as a
+   second secret named `LLM_API_KEY`.
+5. GitHub: **Actions** tab > **Deploy to Hugging Face** > **Run workflow** > **Run workflow**.
+6. When the run is green, open `https://huggingface.co/spaces/<your-hf-username>/personal-data-vault`.
+   The first build takes about 5 to 10 minutes. The app itself is at
+   `https://<your-hf-username>-personal-data-vault.hf.space`.
+
+Free Spaces sleep after 48 hours without visits and wake on the next visit. Their disk is temporary, so
+accounts and uploads reset when the Space restarts. To keep data, add `DATABASE_URL` (a free Neon
+PostgreSQL URL), `QDRANT_URL` and `QDRANT_API_KEY` (a free Qdrant Cloud cluster) and a long random
+`SECRET_KEY` as GitHub secrets and rerun the workflow; they are passed to the Space as secrets.
+
+### Other hosts
+
+- **Docker Compose** anywhere: `docker compose up --build` (PostgreSQL + Qdrant server + app).
+- **Render**: New > Blueprint > this repo. `render.yaml` creates the web service and a free PostgreSQL;
+  add `QDRANT_URL` / `QDRANT_API_KEY` from Qdrant Cloud. The free plan has 512 MB RAM, which is tight for
+  the embedding model.
+- **Any Docker host** (Railway, Fly.io, a VM): build the `Dockerfile`; it listens on `$PORT`. With no
+  database settings it runs the self-contained SQLite + embedded Qdrant demo.
+
+Keep `SECRET_KEY` (or `ENCRYPTION_KEY`) stable wherever data is permanent: it decrypts the stored text.
+With `ENVIRONMENT=prod` the app refuses to start without it.
 
 ## Project structure
 
@@ -163,7 +190,7 @@ app/
     pipeline.py      ingest, retrieve, chat (the RAG service)
   static/            single-page UI
 tests/               unit + API tests
-scripts/             seed_demo.py, evaluate_retrieval.py
+scripts/             seed_demo.py, evaluate_retrieval.py, deploy_hf_space.py
 samples/             fictional demo documents + evaluation questions
 ```
 
@@ -174,7 +201,7 @@ samples/             fictional demo documents + evaluation questions
 - Developed a FastAPI backend with PostgreSQL for application data and a vector database for embeddings;
   enforced per-user isolation at both layers, JWT auth, and Fernet encryption of document text at rest.
 - Designed pluggable embedding and LLM providers (local fastembed, Groq/OpenAI, Ollama, extractive fallback),
-  containerised with Docker Compose and covered by 31 automated tests in GitHub Actions CI.
+  containerised with Docker Compose and covered by 33 automated tests in GitHub Actions CI.
 
 ## Interview talking points
 
