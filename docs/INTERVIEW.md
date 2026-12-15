@@ -49,7 +49,9 @@ the last few turns go to the LLM as history.
 
 ## Evaluation
 `scripts/evaluate_retrieval.py` reports Hit@3, MRR@3 and whether the answer contains the expected fact on
-17 labelled questions. The offline lexical baseline scores Hit@3 82%; the semantic model is measured in CI.
+17 labelled questions. The offline lexical baseline scores Hit@3 82% (MRR 0.735); the default semantic
+model (bge-small) scores Hit@3 100% (MRR 1.0). The set is small and easy, so the honest claim is that the
+semantic model clearly beats the lexical baseline, not that retrieval is perfect.
 Next steps: a larger labelled set, RAGAS faithfulness / answer relevance, and hybrid BM25 + vector search.
 
 ## Likely questions

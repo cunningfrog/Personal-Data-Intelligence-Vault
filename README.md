@@ -125,9 +125,14 @@ python -m scripts.evaluate_retrieval                         # Hit@3, MRR@3 on s
 chat with citations and history, LLM failure fallback, and **cross-user isolation** (a second user can
 never list, fetch, delete, search or chat over the first user's documents or conversations).
 
-Baseline with the offline `hash` embedder (lexical, no model download) on the 17 sample questions:
-Hit@3 82.4%, MRR@3 0.735, answer contains the expected fact 94.1%. CI runs the same script with the
-semantic `fastembed` model; see the "Retrieval evaluation" step in the Actions log for its numbers.
+Results on the 17 labelled sample questions (a small, fictional set, so treat it as a smoke test):
+
+| Embedder | Hit@3 | MRR@3 | Answer contains expected fact |
+|---|---|---|---|
+| `hash` (lexical baseline, no model) | 82.4% | 0.735 | 94.1% |
+| `fastembed` BAAI/bge-small-en-v1.5 (default) | 100% | 1.000 | 100% |
+
+CI reruns the semantic evaluation on every push (the "Retrieval evaluation" step).
 
 ## Deployment
 
