@@ -5,7 +5,7 @@ Upload PDFs, Word files, Markdown or text; ask questions in plain English; get a
 *your* files with page-level citations. Built with **FastAPI**, **PostgreSQL** (application data) and
 **Qdrant** (vector database), and it runs with **no paid API key**.
 
-![CI](https://github.com/cunningfrog/personal-data-vault/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/cunningfrog/Personal-Data-Intelligence-Vault/actions/workflows/ci.yml/badge.svg)
 
 ## Features
 
@@ -61,8 +61,8 @@ flowchart LR
 ### Option A: Docker Compose (recommended)
 
 ```bash
-git clone https://github.com/cunningfrog/personal-data-vault.git
-cd personal-data-vault
+git clone https://github.com/cunningfrog/Personal-Data-Intelligence-Vault.git
+cd Personal-Data-Intelligence-Vault
 cp .env.example .env            # set SECRET_KEY to a long random string
 docker compose up --build       # open http://localhost:8000
 ```
